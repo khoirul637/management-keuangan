@@ -90,7 +90,7 @@ body:has(#login:not([hidden])) .kepala{justify-content:center}
   <label id="pilih" class="kecil">Bulan <input id="bulan" type="month"></label>
 
   <section class="halaman" id="harian-hal">
-    <div class="kartu saldo"><div class="kecil">Jatah hari ini</div><div class="besar" id="jatah">-</div>
+    <div class="kartu saldo"><div class="kecil">Sisa jatah hari ini</div><div class="besar" id="jatah">-</div><div class="kecil" id="jatah-ket"></div>
       <div class="dua"><span class="kecil">Sisa saldo</span><b id="saldo">-</b></div></div>
     <div class="cepat">
       <button type="button" data-aksi="keluar"><span>💸</span>Keluar</button>
@@ -188,7 +188,7 @@ function hitung(b, n, set, tx) {
   const mulai = Math.min(set?.mulai ?? 1, n);
   let saldo = Number(set?.dana ?? 0) - total('tagihan');
   const dasar = saldo / (n - mulai + 1);
-  let tambahan = 0, baris = '', jatahHariIni = null;
+  let tambahan = 0, baris = '', jatahHariIni = null, keluarHariIni = 0;
   for (let d = 1; d <= n; d++) {
     const t = `${b}-${dua(d)}`;
     const masuk = total('masuk', t), keluar = total('keluar', t);
@@ -199,10 +199,11 @@ function hitung(b, n, set, tx) {
       jatah = Math.min(dasar + tambahan, (saldo + masuk) / sisaHari);
     }
     saldo += masuk - keluar;
-    if (t === hariIni) jatahHariIni = jatah;
+    if (t === hariIni) { jatahHariIni = jatah; keluarHariIni = keluar; }
     baris += `<tr class="${t === hariIni ? 'hari-ini' : t > hariIni ? 'nanti' : ''}"><td>${d}</td><td>${jatah === null ? '-' : rp(jatah)}</td><td>${rp(masuk)}</td><td>${rp(keluar)}</td><td>${rp(saldo)}</td></tr>`;
   }
-  $('jatah').textContent = jatahHariIni === null ? '-' : rp(jatahHariIni);
+  $('jatah').textContent = jatahHariIni === null ? '-' : rp(Math.floor(jatahHariIni) - keluarHariIni);
+  $('jatah-ket').textContent = jatahHariIni === null ? '' : `Jatah ${rp(jatahHariIni)} · terpakai ${rp(keluarHariIni)}`;
   $('saldo').textContent = rp(saldo);
   $('harian').innerHTML = baris;
 }
