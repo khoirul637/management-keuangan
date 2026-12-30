@@ -82,8 +82,8 @@ body:has(#login:not([hidden])) .kepala{justify-content:center}
   </svg>
   <h3>Atur uangmu,<br>hari demi hari</h3>
   <p>Belanja lebih terencana, sisanya bisa ditabung.</p>
-  <input id="email" type="email" placeholder="Email" required>
-  <input id="sandi" type="password" placeholder="Kata sandi" required>
+  <input id="email" type="email" name="email" autocomplete="username" placeholder="Email" required>
+  <input id="sandi" type="password" name="password" autocomplete="current-password" placeholder="Kata sandi" required>
   <button>Masuk</button>
 </form>
 <main id="app" hidden>
@@ -109,7 +109,7 @@ body:has(#login:not([hidden])) .kepala{justify-content:center}
     <form id="catat">
       <input id="tanggal" type="date" required>
       <input id="catatan" placeholder="Catatan">
-      <input id="nominal" type="number" min="0" placeholder="Nominal" required>
+      <input id="nominal" class="uang" type="text" inputmode="numeric" autocomplete="off" placeholder="Nominal" required>
       <select id="jenis"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
       <button>Simpan</button>
     </form></div></section>
@@ -118,12 +118,12 @@ body:has(#login:not([hidden])) .kepala{justify-content:center}
     <div class="kartu saldo"><div class="kecil">Dana bulan ini setelah pengeluaran awal</div><div class="besar" id="dana-bersih">-</div>
       <div class="bar"><i id="persen"></i></div><div class="kecil" id="ket"></div></div>
     <div class="kartu"><h3>Dana awal</h3><form id="atur">
-      <label class="kecil">Dana awal<input id="dana" type="number" min="0" required></label>
+      <label class="kecil">Dana awal<input id="dana" class="uang" type="text" inputmode="numeric" autocomplete="off" required></label>
       <label class="kecil">Mulai tanggal<input id="mulai" type="number" min="1" max="31" value="1" required></label>
       <button>Simpan</button></form></div>
     <div class="kartu"><h3>Pengeluaran awal</h3><form id="awal">
       <input id="awal-nama" placeholder="Nama, mis. kos" required>
-      <input id="awal-nominal" type="number" min="0" placeholder="Nominal" required>
+      <input id="awal-nominal" class="uang" type="text" inputmode="numeric" autocomplete="off" placeholder="Nominal" required>
       <button>Tambah</button></form>
       <p>Total: <b id="awal-total">-</b></p><table><tbody id="awal-list"></tbody></table></div>
   </section>
@@ -152,6 +152,13 @@ const hariIni = `${now.getFullYear()}-${dua(now.getMonth() + 1)}-${dua(now.getDa
 $('bulan').value = hariIni.slice(0, 7);
 $('tanggal').value = hariIni;
 
+// Pemisah ribuan otomatis: 1500000 tampil 1.500.000
+const ribuan = x => { const d = String(x).replace(/\D/g, ''); return d ? Number(d).toLocaleString('id-ID') : ''; };
+const angka = id => Number($(id).value.replace(/\D/g, ''));
+document.querySelectorAll('.uang').forEach(i => i.addEventListener('input', () => i.value = ribuan(i.value)));
+// Email diingat. Sesi login disimpan otomatis oleh Supabase, kata sandi tidak disimpan di sini.
+try { $('email').value = localStorage.getItem('email') ?? ''; } catch {}
+
 const cek = ({ data, error }) => { if (error) { alert(error.message); throw error; } return data; };
 
 async function muat() {
@@ -163,7 +170,7 @@ async function muat() {
   const tx = cek(await db.from('transaksi').select()
     .gte('tanggal', `${b}-01`).lte('tanggal', `${b}-${n}`).order('tanggal').order('id'));
   if (b !== $('bulan').value) return;
-  $('dana').value = set?.dana ?? '';
+  $('dana').value = set ? ribuan(Math.round(set.dana)) : '';
   $('mulai').value = set?.mulai ?? 1;
   hitung(b, n, set, tx);
   ringkas(n, set, tx);
@@ -283,7 +290,7 @@ $('catat').onsubmit = async e => {
   try {
     cek(await db.from('transaksi').insert({
       tanggal: $('tanggal').value, catatan: $('catatan').value,
-      jenis: $('jenis').value, nominal: Number($('nominal').value)
+      jenis: $('jenis').value, nominal: angka('nominal')
     }));
     $('bulan').value = $('tanggal').value.slice(0, 7);
     $('catatan').value = $('nominal').value = '';
@@ -295,7 +302,7 @@ $('catat').onsubmit = async e => {
 $('atur').onsubmit = async e => {
   e.preventDefault();
   cek(await db.from('bulan').upsert({
-    bulan: $('bulan').value, dana: Number($('dana').value), mulai: Number($('mulai').value)
+    bulan: $('bulan').value, dana: angka('dana'), mulai: Number($('mulai').value)
   }, { onConflict: 'user_id,bulan' }));
   muat();
 };
@@ -309,7 +316,7 @@ $('awal').onsubmit = async e => {
   try {
     cek(await db.from('transaksi').insert({
       tanggal: `${$('bulan').value}-01`, catatan: $('awal-nama').value,
-      jenis: 'tagihan', nominal: Number($('awal-nominal').value)
+      jenis: 'tagihan', nominal: angka('awal-nominal')
     }));
     e.target.reset();
     await muat();
@@ -368,6 +375,7 @@ async function tampil(session) {
 $('login').onsubmit = async e => {
   e.preventDefault();
   const { session } = cek(await db.auth.signInWithPassword({ email: $('email').value, password: $('sandi').value }));
+  try { localStorage.setItem('email', $('email').value); } catch {}
   tampil(session);
 };
 $('keluar').onclick = async () => { await db.auth.signOut(); location.reload(); };
