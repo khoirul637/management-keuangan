@@ -56,12 +56,32 @@ body{background:linear-gradient(180deg,#d9f3e7 0,#eef8fb 260px,#f6faf8 520px) no
 #legenda{flex:1;font-size:13px}#legenda div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
 .grafik i{background:linear-gradient(#34d399,#0b7a55)}
 .ikon{color:#fff!important}
+body:has(#login:not([hidden])) .kepala{justify-content:center}
+#login{padding:0 0 18px;overflow:hidden;text-align:center}
+#login svg{display:block;width:100%;height:auto}
+#login h3{font-size:24px;line-height:1.25;margin:18px 18px 6px}
+#login p{color:var(--abu);font-size:14px;margin:0 18px 12px}
+#login input,#login button{width:calc(100% - 36px);margin:5px 18px}
+.koin{animation:koin 2.4s ease-in-out infinite alternate}
+@keyframes koin{to{transform:translateY(-10px)}}
 </style>
 </head>
 <body>
 <header class="kepala"><div class="logo">🌿</div><div><small id="sapa">Halo</small><h2>Dana Harian</h2></div></header>
 <form id="login">
-  <h3>Atur uangmu, hari demi hari</h3>
+  <svg viewBox="0 0 360 200" aria-hidden="true">
+    <rect width="360" height="200" fill="#cdeee0"/>
+    <circle cx="285" cy="55" r="30" fill="#fde68a"/>
+    <path d="M0 150 90 80l60 50 70-65 140 100v35H0z" fill="#7fcbaa"/>
+    <path d="M0 165q90-40 180-5t180-10v50H0z" fill="#0b7a55"/>
+    <rect x="125" y="85" width="115" height="82" rx="16" fill="#064e3b"/>
+    <rect x="190" y="108" width="58" height="36" rx="12" fill="#34d399"/>
+    <circle cx="207" cy="126" r="6" fill="#fff"/>
+    <g class="koin"><circle cx="152" cy="62" r="18" fill="#fbbf24"/><text x="152" y="67" font-size="13" font-weight="800" text-anchor="middle" fill="#78350f">Rp</text></g>
+    <g class="koin" style="animation-delay:-1.2s"><circle cx="212" cy="45" r="13" fill="#fbbf24"/><circle cx="212" cy="45" r="7" fill="#f59e0b"/></g>
+  </svg>
+  <h3>Atur uangmu,<br>hari demi hari</h3>
+  <p>Belanja lebih terencana, sisanya bisa ditabung.</p>
   <input id="email" type="email" placeholder="Email" required>
   <input id="sandi" type="password" placeholder="Kata sandi" required>
   <button>Masuk</button>
