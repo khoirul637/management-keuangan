@@ -4,56 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dana Harian</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark}
-body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px}
-input,select,button{font:inherit;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
-button{cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:6px 4px;border-bottom:1px solid #8884;text-align:right}
+:root{color-scheme:light;--h:#0b7a55;--h2:#064e3b;--muda:#e7f6ef;--abu:#64748b}
+*{box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;max-width:460px;margin:auto;padding:18px 16px 100px;background:#f6faf8;color:#0f2a22}
+h2{margin:4px 0 14px}h3{margin:0 0 10px;font-size:15px}
+input,select,button{font:inherit;width:100%;padding:13px;margin:5px 0;border-radius:14px;border:1px solid #dbe7e1;background:#fff;color:inherit}
+button{border:0;cursor:pointer;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--h),var(--h2));transition:transform .15s,opacity .2s}
+button:active{transform:scale(.96)}
+.kartu,#login{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #064e3b12;overflow-x:auto}
+.saldo{background:linear-gradient(135deg,var(--h),var(--h2));color:#fff}
+.besar{font-size:36px;font-weight:800;margin:4px 0}.kecil{font-size:12px;opacity:.75}
+.dua{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.bar{height:8px;border-radius:8px;background:var(--muda);overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:#34d399;transition:width .8s ease}
+.grafik{display:flex;align-items:flex-end;gap:2px;height:120px}
+.grafik i{flex:1;min-height:3px;border-radius:6px 6px 0 0;background:var(--h);transform-origin:bottom;animation:naik .7s ease both}
+nav{position:fixed;z-index:2;left:0;right:0;bottom:0;max-width:460px;margin:auto;display:flex;background:#fff;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #064e3b14;border-radius:22px 22px 0 0}
+nav button{background:none;color:var(--abu);font-size:12px;margin:0;padding:10px 0}
+nav button.aktif{background:var(--muda);color:var(--h)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 3px;border-bottom:1px solid #eef4f1;text-align:right}
 td:first-child,th:first-child{text-align:left}
-.besar{font-size:32px;font-weight:700}
-.hapus{width:auto;padding:2px 8px}
+tr.hari-ini{background:var(--muda);font-weight:700}tr.nanti{color:#94a3b8}
+.ikon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--muda);color:var(--h);font-size:18px;font-weight:800}
+.ikon.keluar,.ikon.tagihan{background:#fff0e8;color:#c2410c}
+td.teks{text-align:left;width:100%;padding-left:10px}td small{display:block;color:var(--abu)}
+.plus{color:var(--h);font-weight:700}
+.hapus{width:30px;padding:4px;margin:0;background:none;color:#94a3b8;font-size:18px}
+.buka{width:auto;padding:6px 12px;margin:0}
+.halaman:not([hidden]),#login{animation:muncul .4s ease both}
+@keyframes muncul{from{opacity:0;transform:translateY(12px)}}
+@keyframes naik{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+body{background:linear-gradient(180deg,#d9f3e7 0,#eef8fb 260px,#f6faf8 520px) no-repeat #f6faf8}
+.saldo{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f9d6c,#0b6b4b 55%,#043d2e);box-shadow:0 14px 30px #0b7a5550}
+.saldo::before,.saldo::after{content:'';position:absolute;border-radius:50%;background:#ffffff14;width:170px;height:170px;right:-50px;top:-60px;animation:apung 6s ease-in-out infinite alternate}
+.saldo::after{width:110px;height:110px;right:50px;top:70px;animation-delay:-3s}
+.saldo>*{position:relative;z-index:1}
+@keyframes apung{to{transform:translate(-14px,12px)}}
+.kepala{display:flex;align-items:center;gap:12px;margin-bottom:8px}.kepala h2{margin:0}.kepala small{color:var(--abu)}
+.logo{width:48px;height:48px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:24px;background:#fff;box-shadow:0 6px 18px #064e3b22}
+.cepat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cepat button{background:none;color:inherit;font-size:12px;padding:0}
+.cepat span{display:grid;place-items:center;height:56px;margin-bottom:6px;border-radius:18px;background:#fff;box-shadow:0 6px 18px #064e3b14;font-size:24px}
+.donat{display:flex;gap:18px;align-items:center}
+#cincin{width:120px;height:120px;flex:none;border-radius:50%;background:#e2e8f0;display:grid;place-items:center}
+#cincin b{width:82px;height:82px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;text-align:center}
+#legenda{flex:1;font-size:13px}#legenda div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.grafik i{background:linear-gradient(#34d399,#0b7a55)}
+.ikon{color:#fff!important}
 </style>
 </head>
 <body>
-<h2>Dana Harian</h2>
+<header class="kepala"><div class="logo">🌿</div><div><small id="sapa">Halo</small><h2>Dana Harian</h2></div></header>
 <form id="login">
+  <h3>Atur uangmu, hari demi hari</h3>
   <input id="email" type="email" placeholder="Email" required>
   <input id="sandi" type="password" placeholder="Kata sandi" required>
   <button>Masuk</button>
 </form>
 <main id="app" hidden>
-  <label>Bulan <input id="bulan" type="month"></label>
-  <div>Jatah hari ini</div><div class="besar" id="jatah">-</div>
-  <div>Sisa saldo: <b id="saldo">-</b></div>
+  <label id="pilih" class="kecil">Bulan <input id="bulan" type="month"></label>
 
-  <h3>Catat</h3>
-  <form id="catat">
-    <input id="tanggal" type="date" required>
-    <input id="catatan" placeholder="Catatan">
-    <input id="nominal" type="number" min="0" placeholder="Nominal" required>
-    <select id="jenis">
-      <option value="keluar">Pengeluaran</option>
-      <option value="masuk">Pemasukan</option>
-      <option value="tagihan">Tagihan bulan ini</option>
-    </select>
-    <button>Simpan</button>
-  </form>
+  <section class="halaman" id="harian-hal">
+    <div class="kartu saldo"><div class="kecil">Jatah hari ini</div><div class="besar" id="jatah">-</div>
+      <div class="dua"><span class="kecil">Sisa saldo</span><b id="saldo">-</b></div></div>
+    <div class="cepat">
+      <button type="button" data-aksi="keluar"><span>💸</span>Keluar</button>
+      <button type="button" data-aksi="masuk"><span>💰</span>Masuk</button>
+      <button type="button" data-aksi="awal"><span>🧾</span>Tagihan</button>
+      <button type="button" data-aksi="laporan"><span>📊</span>Laporan</button>
+    </div>
+    <div class="kartu"><h3>Uang habis di mana?</h3><div class="donat"><div id="cincin"><b id="total-keluar"></b></div><div id="legenda"></div></div></div>
+    <div class="kartu"><h3>Pengeluaran per hari</h3><div class="grafik" id="grafik"></div></div>
+    <div class="kartu"><h3>Transaksi bulan ini</h3><table><tbody id="rincian"></tbody></table></div>
+    <details class="kartu"><summary>Tabel jatah per tanggal</summary>
+      <table><thead><tr><th>Tgl</th><th>Jatah</th><th>Masuk</th><th>Keluar</th><th>Sisa</th></tr></thead><tbody id="harian"></tbody></table></details>
+  </section>
 
-  <details><summary>Dana awal bulan ini</summary>
-    <form id="atur">
-      <label>Dana awal <input id="dana" type="number" min="0" required></label>
-      <label>Mulai tanggal <input id="mulai" type="number" min="1" max="31" value="1" required></label>
-      <button>Simpan pengaturan</button>
-    </form>
-  </details>
+  <section class="halaman" id="catat-hal" hidden><div class="kartu"><h3>Catat transaksi</h3>
+    <form id="catat">
+      <input id="tanggal" type="date" required>
+      <input id="catatan" placeholder="Catatan">
+      <input id="nominal" type="number" min="0" placeholder="Nominal" required>
+      <select id="jenis"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
+      <button>Simpan</button>
+    </form></div></section>
 
-  <h3>Per hari</h3>
-  <table><thead><tr><th>Tgl</th><th>Jatah</th><th>Masuk</th><th>Keluar</th><th>Sisa</th></tr></thead><tbody id="harian"></tbody></table>
-  <h3>Rincian</h3>
-  <table><tbody id="rincian"></tbody></table>
-  <button id="keluar">Keluar akun</button>
+  <section class="halaman" id="awal-hal" hidden>
+    <div class="kartu saldo"><div class="kecil">Dana bulan ini setelah pengeluaran awal</div><div class="besar" id="dana-bersih">-</div>
+      <div class="bar"><i id="persen"></i></div><div class="kecil" id="ket"></div></div>
+    <div class="kartu"><h3>Dana awal</h3><form id="atur">
+      <label class="kecil">Dana awal<input id="dana" type="number" min="0" required></label>
+      <label class="kecil">Mulai tanggal<input id="mulai" type="number" min="1" max="31" value="1" required></label>
+      <button>Simpan</button></form></div>
+    <div class="kartu"><h3>Pengeluaran awal</h3><form id="awal">
+      <input id="awal-nama" placeholder="Nama, mis. kos" required>
+      <input id="awal-nominal" type="number" min="0" placeholder="Nominal" required>
+      <button>Tambah</button></form>
+      <p>Total: <b id="awal-total">-</b></p><table><tbody id="awal-list"></tbody></table></div>
+  </section>
+
+  <section class="halaman" id="laporan-hal" hidden><div class="kartu"><h3>Laporan bulanan</h3>
+    <table><thead><tr><th>Bulan</th><th>Dana + masuk</th><th>Keluar</th><th>Sisa</th><th></th></tr></thead><tbody id="laporan"></tbody></table></div>
+    <button type="button" id="keluar">Keluar akun</button></section>
+
+  <nav>
+    <button type="button" data-hal="harian" class="aktif">⌂<br>Beranda</button>
+    <button type="button" data-hal="catat">＋<br>Catat</button>
+    <button type="button" data-hal="awal">◔<br>Budget</button>
+    <button type="button" data-hal="laporan">▤<br>Laporan</button>
+  </nav>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -82,7 +146,12 @@ async function muat() {
   $('dana').value = set?.dana ?? '';
   $('mulai').value = set?.mulai ?? 1;
   hitung(b, n, set, tx);
-  rincian(tx);
+  ringkas(n, set, tx);
+  donat(tx);
+  rincian($('rincian'), tx.filter(x => x.jenis !== 'tagihan'));
+  const awal = tx.filter(x => x.jenis === 'tagihan');
+  rincian($('awal-list'), awal);
+  $('awal-total').textContent = rp(awal.reduce((s, x) => s + Number(x.nominal), 0));
 }
 
 // Aturan: jatah dipatok di awal, turun kalau boros, naik kalau ada pemasukan
@@ -104,22 +173,62 @@ function hitung(b, n, set, tx) {
     }
     saldo += masuk - keluar;
     if (t === hariIni) jatahHariIni = jatah;
-    if (t <= hariIni && (d >= mulai || masuk || keluar))
-      baris = `<tr><td>${d}</td><td>${jatah === null ? '-' : rp(jatah)}</td><td>${rp(masuk)}</td><td>${rp(keluar)}</td><td>${rp(saldo)}</td></tr>` + baris;
+    baris += `<tr class="${t === hariIni ? 'hari-ini' : t > hariIni ? 'nanti' : ''}"><td>${d}</td><td>${jatah === null ? '-' : rp(jatah)}</td><td>${rp(masuk)}</td><td>${rp(keluar)}</td><td>${rp(saldo)}</td></tr>`;
   }
   $('jatah').textContent = jatahHariIni === null ? '-' : rp(jatahHariIni);
   $('saldo').textContent = rp(saldo);
   $('harian').innerHTML = baris;
 }
 
-function rincian(tx) {
-  $('rincian').replaceChildren(...tx.map(x => {
+// Kategori ditebak dari kata di catatan, tanpa mengubah database
+const KATEGORI = [
+  ['Makan', '🍜', '#f97316', /makan|sarapan|minum|kopi|nasi|jajan|bakso|mie|ayam|teh/i],
+  ['Transport', '🛵', '#3b82f6', /bensin|ojek|gojek|grab|parkir|bus|kereta/i],
+  ['Kuliah', '📚', '#8b5cf6', /print|fotokopi|buku|kuliah|ukt|atk/i],
+  ['Belanja', '🛍️', '#ec4899', /belanja|sabun|baju|shopee|tokopedia/i],
+  ['Tagihan', '🧾', '#eab308', /kos|listrik|kuota|pulsa|wifi/i],
+  ['Lainnya', '✨', '#64748b', /./]
+];
+const kategori = t => KATEGORI.find(k => k[3].test(t)) ?? KATEGORI.at(-1);
+
+function donat(tx) {
+  const total = {};
+  let semuanya = 0;
+  for (const x of tx.filter(x => x.jenis === 'keluar')) {
+    const nama = kategori(x.catatan)[0];
+    total[nama] = (total[nama] ?? 0) + Number(x.nominal);
+    semuanya += Number(x.nominal);
+  }
+  let awal = 0;
+  const irisan = [], legenda = [];
+  for (const [nama, emoji, warna] of KATEGORI) {
+    if (!total[nama]) continue;
+    const persen = total[nama] / semuanya * 100;
+    irisan.push(`${warna} ${awal}% ${awal += persen}%`);
+    legenda.push(`<div><span style="color:${warna}">${emoji} ${nama}</span><b>${Math.round(persen)}%</b></div>`);
+  }
+  $('cincin').style.background = irisan.length ? `conic-gradient(${irisan})` : '#e2e8f0';
+  $('total-keluar').textContent = rp(semuanya);
+  $('legenda').innerHTML = legenda.join('') || 'Belum ada pengeluaran.';
+}
+
+function rincian(wadah, tx) {
+  wadah.replaceChildren(...[...tx].reverse().map(x => {
     const tr = document.createElement('tr');
-    for (const isi of [x.tanggal.slice(8), x.catatan, x.jenis, rp(x.nominal)])
-      tr.insertCell().textContent = isi;
-    const h = document.createElement('button');
-    h.className = 'hapus';
-    h.textContent = '×';
+    const ikon = document.createElement('div');
+    ikon.className = 'ikon ' + x.jenis;
+    const [, emoji, warna] = x.jenis === 'masuk' ? ['', '💰', '#10b981'] : kategori(x.catatan);
+    ikon.textContent = emoji;
+    ikon.style.background = warna;
+    tr.insertCell().append(ikon);
+    const teks = tr.insertCell();
+    teks.className = 'teks';
+    teks.textContent = x.catatan || (x.jenis === 'masuk' ? 'Pemasukan' : 'Pengeluaran');
+    teks.append(Object.assign(document.createElement('small'), { textContent: x.tanggal.split('-').reverse().join('/') }));
+    const uang = tr.insertCell();
+    uang.textContent = (x.jenis === 'masuk' ? '+' : '-') + rp(x.nominal);
+    if (x.jenis === 'masuk') uang.className = 'plus';
+    const h = Object.assign(document.createElement('button'), { type: 'button', className: 'hapus', textContent: '×', ariaLabel: 'Hapus' });
     h.onclick = async () => {
       if (!confirm('Hapus catatan ini?')) return;
       cek(await db.from('transaksi').delete().eq('id', x.id));
@@ -127,6 +236,23 @@ function rincian(tx) {
     };
     tr.insertCell().append(h);
     return tr;
+  }));
+}
+
+function ringkas(n, set, tx) {
+  const jumlah = f => tx.filter(f).reduce((s, x) => s + Number(x.nominal), 0);
+  const tersedia = Number(set?.dana ?? 0) + jumlah(x => x.jenis === 'masuk') - jumlah(x => x.jenis === 'tagihan');
+  const pakai = jumlah(x => x.jenis === 'keluar');
+  $('dana-bersih').textContent = rp(tersedia);
+  $('persen').style.width = Math.min(100, tersedia > 0 ? pakai / tersedia * 100 : pakai ? 100 : 0) + '%';
+  $('ket').textContent = `Terpakai ${rp(pakai)} · tersisa ${rp(tersedia - pakai)}`;
+  const hari = Array.from({ length: n }, (_, i) => jumlah(x => x.jenis === 'keluar' && Number(x.tanggal.slice(8)) === i + 1));
+  const maks = Math.max(1, ...hari);
+  $('grafik').replaceChildren(...hari.map((v, i) => {
+    const batang = document.createElement('i');
+    batang.style.height = v / maks * 100 + '%';
+    batang.title = `Tanggal ${i + 1}: ${rp(v)}`;
+    return batang;
   }));
 }
 
@@ -142,6 +268,7 @@ $('catat').onsubmit = async e => {
     $('bulan').value = $('tanggal').value.slice(0, 7);
     $('catatan').value = $('nominal').value = '';
     await muat();
+    buka('harian');
   } finally { tombol.disabled = false; }
 };
 
@@ -154,6 +281,64 @@ $('atur').onsubmit = async e => {
 };
 
 $('bulan').onchange = muat;
+
+$('awal').onsubmit = async e => {
+  e.preventDefault();
+  const tombol = e.submitter;
+  tombol.disabled = true;
+  try {
+    cek(await db.from('transaksi').insert({
+      tanggal: `${$('bulan').value}-01`, catatan: $('awal-nama').value,
+      jenis: 'tagihan', nominal: Number($('awal-nominal').value)
+    }));
+    e.target.reset();
+    await muat();
+  } finally { tombol.disabled = false; }
+};
+
+// Supabase membatasi jumlah baris per permintaan, jadi ambil bertahap
+async function semua(tabel, urut) {
+  let hasil = [];
+  for (;;) {
+    const d = cek(await db.from(tabel).select().order(urut).range(hasil.length, hasil.length + 999));
+    if (!d.length) return hasil;
+    hasil = hasil.concat(d);
+  }
+}
+
+async function laporan() {
+  const set = await semua('bulan', 'bulan'), tx = await semua('transaksi', 'id');
+  const rekap = {};
+  const ambil = b => rekap[b] ??= { masuk: 0, keluar: 0 };
+  set.forEach(x => ambil(x.bulan).masuk += Number(x.dana));
+  tx.forEach(x => ambil(x.tanggal.slice(0, 7))[x.jenis === 'masuk' ? 'masuk' : 'keluar'] += Number(x.nominal));
+  $('laporan').replaceChildren(...Object.keys(rekap).sort().reverse().map(b => {
+    const { masuk, keluar } = rekap[b];
+    const tr = document.createElement('tr');
+    for (const isi of [b, rp(masuk), rp(keluar), rp(masuk - keluar)]) tr.insertCell().textContent = isi;
+    const t = document.createElement('button');
+    t.className = 'buka';
+    t.textContent = 'Lihat';
+    t.onclick = () => { $('bulan').value = b; buka('harian'); muat(); };
+    tr.insertCell().append(t);
+    return tr;
+  }));
+}
+
+function buka(hal) {
+  for (const h of ['harian', 'catat', 'awal', 'laporan']) $(h + '-hal').hidden = h !== hal;
+  document.querySelectorAll('nav button').forEach(t => t.classList.toggle('aktif', t.dataset.hal === hal));
+  $('pilih').hidden = hal === 'laporan';
+  if (hal === 'laporan') laporan();
+}
+document.querySelectorAll('nav button').forEach(t => t.onclick = () => buka(t.dataset.hal));
+document.querySelectorAll('[data-aksi]').forEach(t => t.onclick = () => {
+  const a = t.dataset.aksi;
+  if (a === 'keluar' || a === 'masuk') { $('jenis').value = a; buka('catat'); }
+  else buka(a);
+});
+const jam = now.getHours();
+$('sapa').textContent = `Selamat ${jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam'} 👋`;
 
 async function tampil(session) {
   $('login').hidden = !!session;
