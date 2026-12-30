@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dana Harian</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px}
+input,select,button{font:inherit;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+button{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid #8884;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.besar{font-size:32px;font-weight:700}
+.hapus{width:auto;padding:2px 8px}
+</style>
+</head>
+<body>
+<h2>Dana Harian</h2>
+<form id="login">
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="sandi" type="password" placeholder="Kata sandi" required>
+  <button>Masuk</button>
+</form>
+<main id="app" hidden>
+  <label>Bulan <input id="bulan" type="month"></label>
+  <div>Jatah hari ini</div><div class="besar" id="jatah">-</div>
+  <div>Sisa saldo: <b id="saldo">-</b></div>
+
+  <h3>Catat</h3>
+  <form id="catat">
+    <input id="tanggal" type="date" required>
+    <input id="catatan" placeholder="Catatan">
+    <input id="nominal" type="number" min="0" placeholder="Nominal" required>
+    <select id="jenis">
+      <option value="keluar">Pengeluaran</option>
+      <option value="masuk">Pemasukan</option>
+      <option value="tagihan">Tagihan bulan ini</option>
+    </select>
+    <button>Simpan</button>
+  </form>
+
+  <details><summary>Dana awal bulan ini</summary>
+    <form id="atur">
+      <label>Dana awal <input id="dana" type="number" min="0" required></label>
+      <label>Mulai tanggal <input id="mulai" type="number" min="1" max="31" value="1" required></label>
+      <button>Simpan pengaturan</button>
+    </form>
+  </details>
+
+  <h3>Per hari</h3>
+  <table><thead><tr><th>Tgl</th><th>Jatah</th><th>Masuk</th><th>Keluar</th><th>Sisa</th></tr></thead><tbody id="harian"></tbody></table>
+  <h3>Rincian</h3>
+  <table><tbody id="rincian"></tbody></table>
+  <button id="keluar">Keluar akun</button>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const rp = x => 'Rp' + Math.floor(x).toLocaleString('id-ID');
+const dua = x => String(x).padStart(2, '0');
+const now = new Date();
+const hariIni = `${now.getFullYear()}-${dua(now.getMonth() + 1)}-${dua(now.getDate())}`;
+$('bulan').value = hariIni.slice(0, 7);
+$('tanggal').value = hariIni;
+
+const cek = ({ data, error }) => { if (error) { alert(error.message); throw error; } return data; };
+
+async function muat() {
+  const b = $('bulan').value;
+  if (!b) return;
+  const [th, bl] = b.split('-').map(Number);
+  const n = new Date(th, bl, 0).getDate();
+  const set = cek(await db.from('bulan').select().eq('bulan', b).maybeSingle());
+  const tx = cek(await db.from('transaksi').select()
+    .gte('tanggal', `${b}-01`).lte('tanggal', `${b}-${n}`).order('tanggal').order('id'));
+  if (b !== $('bulan').value) return;
+  $('dana').value = set?.dana ?? '';
+  $('mulai').value = set?.mulai ?? 1;
+  hitung(b, n, set, tx);
+  rincian(tx);
+}
+
+// Aturan: jatah dipatok di awal, turun kalau boros, naik kalau ada pemasukan
+function hitung(b, n, set, tx) {
+  const total = (j, t) => tx.filter(x => x.jenis === j && (!t || x.tanggal === t))
+    .reduce((s, x) => s + Number(x.nominal), 0);
+  const mulai = Math.min(set?.mulai ?? 1, n);
+  let saldo = Number(set?.dana ?? 0) - total('tagihan');
+  const dasar = saldo / (n - mulai + 1);
+  let tambahan = 0, baris = '', jatahHariIni = null;
+  for (let d = 1; d <= n; d++) {
+    const t = `${b}-${dua(d)}`;
+    const masuk = total('masuk', t), keluar = total('keluar', t);
+    const sisaHari = n - d + 1;
+    let jatah = null;
+    if (d >= mulai) {
+      tambahan += masuk / sisaHari;
+      jatah = Math.min(dasar + tambahan, (saldo + masuk) / sisaHari);
+    }
+    saldo += masuk - keluar;
+    if (t === hariIni) jatahHariIni = jatah;
+    if (t <= hariIni && (d >= mulai || masuk || keluar))
+      baris = `<tr><td>${d}</td><td>${jatah === null ? '-' : rp(jatah)}</td><td>${rp(masuk)}</td><td>${rp(keluar)}</td><td>${rp(saldo)}</td></tr>` + baris;
+  }
+  $('jatah').textContent = jatahHariIni === null ? '-' : rp(jatahHariIni);
+  $('saldo').textContent = rp(saldo);
+  $('harian').innerHTML = baris;
+}
+
+function rincian(tx) {
+  $('rincian').replaceChildren(...tx.map(x => {
+    const tr = document.createElement('tr');
+    for (const isi of [x.tanggal.slice(8), x.catatan, x.jenis, rp(x.nominal)])
+      tr.insertCell().textContent = isi;
+    const h = document.createElement('button');
+    h.className = 'hapus';
+    h.textContent = '×';
+    h.onclick = async () => {
+      if (!confirm('Hapus catatan ini?')) return;
+      cek(await db.from('transaksi').delete().eq('id', x.id));
+      muat();
+    };
+    tr.insertCell().append(h);
+    return tr;
+  }));
+}
+
+$('catat').onsubmit = async e => {
+  e.preventDefault();
+  const tombol = e.submitter;
+  tombol.disabled = true;
+  try {
+    cek(await db.from('transaksi').insert({
+      tanggal: $('tanggal').value, catatan: $('catatan').value,
+      jenis: $('jenis').value, nominal: Number($('nominal').value)
+    }));
+    $('bulan').value = $('tanggal').value.slice(0, 7);
+    $('catatan').value = $('nominal').value = '';
+    await muat();
+  } finally { tombol.disabled = false; }
+};
+
+$('atur').onsubmit = async e => {
+  e.preventDefault();
+  cek(await db.from('bulan').upsert({
+    bulan: $('bulan').value, dana: Number($('dana').value), mulai: Number($('mulai').value)
+  }, { onConflict: 'user_id,bulan' }));
+  muat();
+};
+
+$('bulan').onchange = muat;
+
+async function tampil(session) {
+  $('login').hidden = !!session;
+  $('app').hidden = !session;
+  if (session) await muat();
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const { session } = cek(await db.auth.signInWithPassword({ email: $('email').value, password: $('sandi').value }));
+  tampil(session);
+};
+$('keluar').onclick = async () => { await db.auth.signOut(); location.reload(); };
+db.auth.getSession().then(({ data }) => tampil(data.session));
+</script>
+</body>
+</html>
